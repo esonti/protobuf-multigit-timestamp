@@ -1,0 +1,164 @@
+syntax = "proto3";
+
+package common.v1;
+
+option go_package = "github.com/example/protobuf-multigit-common/pkg/gen/common/v1;commonv1";
+
+import "google/protobuf/timestamp.proto";
+import "common/v1/identifier.proto";
+
+// CertifiedBy represents certification or verification information
+message CertifiedBy {
+  // Authority that provided the certification
+  CertificationAuthority authority = 1;
+  
+  // Type of certification
+  CertificationType type = 2;
+  
+  // Certification details
+  CertificationDetails details = 3;
+  
+  // Digital signature or proof
+  DigitalSignature signature = 4;
+}
+
+// Authority that issues certifications
+message CertificationAuthority {
+  // Unique identifier for the authority
+  Identifier authority_id = 1;
+  
+  // Human-readable name of the authority
+  string name = 2;
+  
+  // Authority type
+  AuthorityType type = 3;
+  
+  // Contact information
+  ContactInfo contact = 4;
+  
+  // Trust level of this authority
+  TrustLevel trust_level = 5;
+}
+
+// Types of certification authorities
+enum AuthorityType {
+  AUTHORITY_TYPE_UNSPECIFIED = 0;
+  AUTHORITY_TYPE_INTERNAL = 1;      // Internal company/service authority
+  AUTHORITY_TYPE_THIRD_PARTY = 2;   // External certification authority
+  AUTHORITY_TYPE_GOVERNMENT = 3;    // Government authority
+  AUTHORITY_TYPE_INDUSTRY = 4;      // Industry standard body
+  AUTHORITY_TYPE_COMMUNITY = 5;     // Community-based authority
+}
+
+// Types of certifications
+enum CertificationType {
+  CERTIFICATION_TYPE_UNSPECIFIED = 0;
+  CERTIFICATION_TYPE_IDENTITY = 1;     // Identity verification
+  CERTIFICATION_TYPE_AUTHENTICITY = 2; // Content authenticity
+  CERTIFICATION_TYPE_QUALITY = 3;      // Quality assurance
+  CERTIFICATION_TYPE_SECURITY = 4;     // Security compliance
+  CERTIFICATION_TYPE_PRIVACY = 5;      // Privacy compliance
+  CERTIFICATION_TYPE_CUSTOM = 6;       // Custom certification type
+}
+
+// Details of the certification
+message CertificationDetails {
+  // When the certification was issued
+  google.protobuf.Timestamp issued_at = 1;
+  
+  // When the certification expires (optional)
+  google.protobuf.Timestamp expires_at = 2;
+  
+  // Certification level or grade
+  string level = 3;
+  
+  // Certification standards or criteria met
+  repeated string standards = 4;
+  
+  // Additional metadata
+  map<string, string> metadata = 5;
+  
+  // Evidence or proof supporting the certification
+  repeated Evidence evidence = 6;
+}
+
+// Trust levels for authorities
+enum TrustLevel {
+  TRUST_LEVEL_UNSPECIFIED = 0;
+  TRUST_LEVEL_LOW = 1;
+  TRUST_LEVEL_MEDIUM = 2;
+  TRUST_LEVEL_HIGH = 3;
+  TRUST_LEVEL_VERIFIED = 4;      // Independently verified
+  TRUST_LEVEL_AUTHORITATIVE = 5; // Recognized authoritative source
+}
+
+// Contact information for an authority
+message ContactInfo {
+  // Email address
+  string email = 1;
+  
+  // Website URL
+  string website = 2;
+  
+  // Phone number
+  string phone = 3;
+  
+  // Physical address
+  Address address = 4;
+}
+
+// Physical address
+message Address {
+  string street = 1;
+  string city = 2;
+  string state = 3;
+  string postal_code = 4;
+  string country = 5;
+}
+
+// Digital signature information
+message DigitalSignature {
+  // Signature algorithm used
+  string algorithm = 1;
+  
+  // The digital signature value
+  bytes signature = 2;
+  
+  // Public key or certificate used for verification
+  bytes public_key = 3;
+  
+  // Key fingerprint or identifier
+  string key_id = 4;
+  
+  // When the signature was created
+  google.protobuf.Timestamp signed_at = 5;
+}
+
+// Evidence supporting a certification
+message Evidence {
+  // Type of evidence
+  EvidenceType type = 1;
+  
+  // Description of the evidence
+  string description = 2;
+  
+  // Reference to the evidence (URL, document ID, etc.)
+  string reference = 3;
+  
+  // When the evidence was collected
+  google.protobuf.Timestamp collected_at = 4;
+  
+  // Who collected or verified the evidence
+  string verified_by = 5;
+}
+
+// Types of evidence
+enum EvidenceType {
+  EVIDENCE_TYPE_UNSPECIFIED = 0;
+  EVIDENCE_TYPE_DOCUMENT = 1;     // Document or certificate
+  EVIDENCE_TYPE_TEST_RESULT = 2;  // Test or audit result
+  EVIDENCE_TYPE_WITNESS = 3;      // Witness statement
+  EVIDENCE_TYPE_MEASUREMENT = 4;  // Technical measurement
+  EVIDENCE_TYPE_INSPECTION = 5;   // Physical inspection
+  EVIDENCE_TYPE_AUDIT = 6;        // Audit report
+}

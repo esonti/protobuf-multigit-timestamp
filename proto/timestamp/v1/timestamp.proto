@@ -1,0 +1,82 @@
+syntax = "proto3";
+
+package timestamp.v1;
+
+import "google/protobuf/timestamp.proto";
+import "common/v1/identifier.proto";
+import "common/v1/certification.proto";
+
+// TimestampService provides current timestamp functionality
+service TimestampService {
+  // GetCurrentTimestamp returns the current server timestamp
+  rpc GetCurrentTimestamp(GetCurrentTimestampRequest) returns (GetCurrentTimestampResponse);
+  
+  // GetFormattedTimestamp returns a formatted timestamp string
+  rpc GetFormattedTimestamp(GetFormattedTimestampRequest) returns (GetFormattedTimestampResponse);
+}
+
+// Request for getting current timestamp
+message GetCurrentTimestampRequest {
+  // Optional timezone specification (e.g., "UTC", "America/New_York")
+  string timezone = 1;
+  
+  // Optional request identifier for tracking
+  common.v1.Identifier request_id = 2;
+}
+
+// Response containing current timestamp
+message GetCurrentTimestampResponse {
+  // Current timestamp
+  google.protobuf.Timestamp timestamp = 1;
+  
+  // Timezone used
+  string timezone = 2;
+  
+  // Unix epoch time in seconds
+  int64 unix_seconds = 3;
+  
+  // Unix epoch time in milliseconds
+  int64 unix_milliseconds = 4;
+  
+  // Certification that this timestamp is accurate
+  common.v1.CertifiedBy certified_by = 5;
+  
+  // Request identifier that was provided (if any)
+  common.v1.Identifier request_id = 6;
+}
+
+// Request for getting formatted timestamp
+message GetFormattedTimestampRequest {
+  // Optional specific timestamp (if empty, uses current time)
+  google.protobuf.Timestamp timestamp = 1;
+  
+  // Format string (e.g., "2006-01-02 15:04:05", "RFC3339")
+  string format = 2;
+  
+  // Optional timezone
+  string timezone = 3;
+  
+  // Optional request identifier for tracking
+  common.v1.Identifier request_id = 4;
+}
+
+// Response containing formatted timestamp
+message GetFormattedTimestampResponse {
+  // Formatted timestamp string
+  string formatted_timestamp = 1;
+  
+  // Original timestamp used
+  google.protobuf.Timestamp timestamp = 2;
+  
+  // Format used
+  string format = 3;
+  
+  // Timezone used
+  string timezone = 4;
+  
+  // Certification that this timestamp formatting is accurate
+  common.v1.CertifiedBy certified_by = 5;
+  
+  // Request identifier that was provided (if any)
+  common.v1.Identifier request_id = 6;
+}

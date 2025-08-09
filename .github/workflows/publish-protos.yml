@@ -1,0 +1,58 @@
+# CI/CD workflow for publishing protos to central registry
+name: Publish Proto Definitions
+
+on:
+  push:
+    branches: [ main ]
+    paths: [ 'proto/**' ]
+  pull_request:
+    branches: [ main ]
+    paths: [ 'proto/**' ]
+
+jobs:
+  publish-protos:
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Setup buf
+      uses: bufbuild/buf-setup-action@v1
+      with:
+        version: '1.28.1'
+    
+    - name: Lint proto files
+      run: buf lint
+    
+    - name: Check for breaking changes
+      run: buf breaking --against '.git#branch=main~1'
+      continue-on-error: true
+    
+    - name: Checkout central registry
+      uses: actions/checkout@v3
+      with:
+        repository: your-org/protobuf-multigit-central-registry
+        token: ${{ secrets.REGISTRY_TOKEN }}
+        path: central-registry
+    
+    - name: Publish to central registry
+      run: |
+        cd central-registry
+        ./scripts/publish.sh \
+          -s timestamp \
+          -r "${{ github.workspace }}" \
+          -p "proto" \
+          -v "v1.$(date +%Y%m%d).$(git rev-parse --short HEAD)"
+    
+    - name: Create Pull Request
+      uses: peter-evans/create-pull-request@v5
+      with:
+        path: central-registry
+        title: "Update timestamp service proto definitions"
+        body: |
+          Automated update of proto definitions from timestamp service.
+          
+          Source: ${{ github.repository }}
+          Commit: ${{ github.sha }}
+        branch: update-timestamp-protos

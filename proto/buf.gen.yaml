@@ -1,0 +1,10 @@
+version: v1
+plugins:
+  - plugin: cpp
+    out: src/generated
+    opt:
+      - lite
+  - plugin: grpc-cpp
+    out: src/generated
+    opt:
+      - lite

@@ -1,0 +1,83 @@
+syntax = "proto3";
+
+package common.v1;
+
+option go_package = "github.com/example/protobuf-multigit-common/pkg/gen/common/v1;commonv1";
+
+import "google/protobuf/timestamp.proto";
+
+// Identifier represents a standardized identifier that can be used across services
+message Identifier {
+  // Type of identifier
+  IdentifierType type = 1;
+  
+  // The actual identifier value
+  string value = 2;
+  
+  // Optional scope or namespace for the identifier
+  string scope = 3;
+  
+  // Optional metadata about the identifier
+  IdentifierMetadata metadata = 4;
+}
+
+// Types of identifiers supported
+enum IdentifierType {
+  IDENTIFIER_TYPE_UNSPECIFIED = 0;
+  IDENTIFIER_TYPE_UUID = 1;        // UUID format (e.g., 550e8400-e29b-41d4-a716-446655440000)
+  IDENTIFIER_TYPE_NUMERIC = 2;     // Numeric identifier (e.g., 12345)
+  IDENTIFIER_TYPE_STRING = 3;      // String-based identifier (e.g., user123)
+  IDENTIFIER_TYPE_EXTERNAL = 4;    // External system identifier
+  IDENTIFIER_TYPE_COMPOSITE = 5;   // Composite identifier (multiple parts)
+}
+
+// Metadata associated with an identifier
+message IdentifierMetadata {
+  // When the identifier was created
+  google.protobuf.Timestamp created_at = 1;
+  
+  // System or service that created the identifier
+  string created_by = 2;
+  
+  // Version of the identifier (for versioned resources)
+  string version = 3;
+  
+  // Optional description or display name
+  string display_name = 4;
+  
+  // Tags for categorization
+  repeated string tags = 5;
+}
+
+// ResourceIdentifier specifically for identifying resources across services
+message ResourceIdentifier {
+  // Service that owns this resource
+  string service = 1;
+  
+  // Resource type within the service
+  string resource_type = 2;
+  
+  // The resource identifier
+  Identifier identifier = 3;
+}
+
+// CompositeIdentifier for complex identifiers made up of multiple parts
+message CompositeIdentifier {
+  // Individual parts of the composite identifier
+  repeated IdentifierPart parts = 1;
+  
+  // Separator used between parts (default: "/")
+  string separator = 2;
+}
+
+// Part of a composite identifier
+message IdentifierPart {
+  // Name of this part
+  string name = 1;
+  
+  // Value of this part
+  string value = 2;
+  
+  // Whether this part is required
+  bool required = 3;
+}
